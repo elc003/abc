@@ -14,20 +14,32 @@ Anthropic Claude API(`claude-opus-4-8`)를 사용합니다.
 
 ## 실행 방법
 
+**준비물**: Node.js 20 이상, Anthropic API 키 (<https://console.anthropic.com>).
+
 ```bash
 # 1. 의존성 설치
 npm install
 
-# 2. API 키 설정
-export ANTHROPIC_API_KEY=sk-ant-...   # 또는 .env.example 참고
+# 2. API 키 설정 — .env 파일 생성 (권장)
+cp .env.example .env
+#   .env 파일을 열어 ANTHROPIC_API_KEY=sk-ant-... 를 실제 키로 채웁니다.
+#   (server.js가 .env를 자동으로 읽습니다. 별도 export 불필요)
 
 # 3. 서버 실행
 npm start
 ```
 
-브라우저에서 <http://localhost:3000> 접속.
+실행하면 터미널에 `✅ ANTHROPIC_API_KEY 감지됨` 과 접속 주소가 표시됩니다.
+브라우저에서 <http://localhost:3000> 접속 → 대본을 붙여넣고 JLPT 레벨을 골라 사용하세요.
 
-개발 중 자동 재시작: `npm run dev`
+> `.env` 대신 환경변수로 직접 넣어도 됩니다: `export ANTHROPIC_API_KEY=sk-ant-...`
+> 포트 변경: `.env`에 `PORT=4000` 추가(또는 `PORT=4000 npm start`).
+> 코드 수정 시 자동 재시작: `npm run dev`
+
+**문제 해결**
+- `⚠️ ANTHROPIC_API_KEY가 없습니다` → `.env`에 키가 있는지, 파일이 프로젝트 루트에 있는지 확인.
+- `인증 실패` → 키 값이 올바른지(따옴표·공백 없이) 확인.
+- 포트 사용 중 → `.env`의 `PORT`를 다른 번호로 변경.
 
 ## API
 

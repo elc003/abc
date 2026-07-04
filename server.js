@@ -6,6 +6,14 @@ import { JLPT_LEVELS, isValidLevel } from "./jlpt.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
+// .env 파일이 있으면 자동으로 읽어 process.env에 넣는다 (Node 20.12+ 내장, 의존성 불필요).
+// 없으면 그대로 넘어가고, 기존 환경변수(export 등)를 사용한다.
+try {
+  process.loadEnvFile(path.join(__dirname, ".env"));
+} catch {
+  /* .env 파일이 없으면 무시 */
+}
+
 const app = express();
 app.use(express.json({ limit: "1mb" }));
 app.use(express.static(path.join(__dirname, "public")));
@@ -236,8 +244,13 @@ app.get("/api/levels", (_req, res) => {
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => {
-  console.log(`JLPT 현지화 서버 실행 중: http://localhost:${PORT}`);
-  if (!hasCredentials()) {
-    console.warn("⚠️  ANTHROPIC_API_KEY가 설정되지 않았습니다. 번역 요청 시 401이 반환됩니다.");
+  console.log(`\n  JLPT 현지화 스튜디오`);
+  console.log(`  ▶ 브라우저에서 열기:  http://localhost:${PORT}\n`);
+  if (hasCredentials()) {
+    console.log("  ✅ ANTHROPIC_API_KEY 감지됨 — 번역·제목 추천을 사용할 수 있습니다.");
+  } else {
+    console.warn("  ⚠️  ANTHROPIC_API_KEY가 없습니다. .env 파일에 키를 넣거나 환경변수로 설정하세요.");
+    console.warn("     (키가 없으면 화면은 뜨지만 번역 요청 시 안내 메시지가 표시됩니다.)");
   }
+  console.log("");
 });
