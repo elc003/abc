@@ -61,3 +61,10 @@ curl -X POST http://localhost:3000/api/translate \
     ├── style.css
     └── app.js       # 프론트엔드 로직
 ```
+
+## Claude Code 스킬
+
+이 저장소에는 현지화·제목 추천 로직을 재사용할 수 있는 Claude Code 스킬이 포함돼 있습니다
+(`.claude/skills/jlpt-localize/`). "이 대본 JLPT N3로 일본어 현지화해줘", "일본어 제목 추천해줘"
+같은 요청 시 자동으로 활용되며, JLPT 레벨(N5~N1) 가이드라인과 API 구현 패턴을 담고 있습니다.
+
