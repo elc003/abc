@@ -1,0 +1,18 @@
+{
+  "name": "jlpt-localizer",
+  "version": "1.0.0",
+  "description": "한글 대본을 일본어 JLPT 기준으로 번역·현지화하고 제목을 추천하는 웹 앱",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.68.0",
+    "express": "^4.21.2"
+  }
+}

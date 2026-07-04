@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>JLPT 일본어 현지화 · 제목 추천</title>
+  <link rel="stylesheet" href="./style.css" />
+</head>
+<body>
+  <header>
+    <h1>🇰🇷 → 🇯🇵 JLPT 현지화 스튜디오</h1>
+    <p class="subtitle">한글 대본을 JLPT 레벨에 맞춰 일본어로 현지화하고, 어울리는 제목을 추천합니다.</p>
+  </header>
+
+  <main>
+    <section class="input-panel">
+      <label for="script">한글 대본</label>
+      <textarea id="script" rows="12" placeholder="여기에 한글 대본을 붙여넣으세요..."></textarea>
+
+      <div class="controls">
+        <div class="control">
+          <label for="level">JLPT 레벨</label>
+          <select id="level"></select>
+        </div>
+        <div class="control">
+          <label for="count">제목 개수</label>
+          <select id="count">
+            <option>3</option>
+            <option selected>5</option>
+            <option>8</option>
+            <option>10</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="buttons">
+        <button id="translate-btn" class="primary">🈶 번역·현지화</button>
+        <button id="titles-btn" class="secondary">💡 제목 추천</button>
+      </div>
+      <p id="error" class="error" hidden></p>
+    </section>
+
+    <section class="output-panel">
+      <div id="loading" class="loading" hidden>
+        <span class="spinner"></span> 처리 중입니다...
+      </div>
+
+      <!-- 번역 결과 -->
+      <div id="translate-result" class="result-card" hidden>
+        <h2>현지화 결과 <span id="result-level" class="badge"></span></h2>
+
+        <div class="result-block">
+          <h3>일본어</h3>
+          <p id="localized" class="jp-text"></p>
+        </div>
+
+        <details class="result-block">
+          <summary>후리가나 병기</summary>
+          <p id="furigana" class="jp-text"></p>
+        </details>
+
+        <details class="result-block">
+          <summary>역번역 (검수용)</summary>
+          <p id="back-translation"></p>
+        </details>
+
+        <details class="result-block">
+          <summary>현지화 노트</summary>
+          <ul id="notes"></ul>
+        </details>
+
+        <details class="result-block">
+          <summary>핵심 어휘</summary>
+          <table id="vocabulary">
+            <thead><tr><th>단어</th><th>읽기</th><th>뜻</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </details>
+      </div>
+
+      <!-- 제목 결과 -->
+      <div id="titles-result" class="result-card" hidden>
+        <h2>추천 제목</h2>
+        <div id="titles-list"></div>
+      </div>
+
+      <div id="placeholder" class="placeholder">
+        왼쪽에 대본을 입력하고 버튼을 눌러보세요.
+      </div>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>
