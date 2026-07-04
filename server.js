@@ -19,14 +19,44 @@ function hasCredentials() {
   return Boolean(process.env.ANTHROPIC_API_KEY || process.env.ANTHROPIC_AUTH_TOKEN);
 }
 
-// 응답에서 첫 번째 text 블록의 JSON을 파싱한다.
+// 모델 출력 자체의 문제(거부/잘림/파싱 실패)를 나타내는 오류.
+class ModelOutputError extends Error {
+  constructor(message, status = 502) {
+    super(message);
+    this.status = status;
+  }
+}
+
+// 응답의 stop_reason을 검사한 뒤, 첫 번째 text 블록의 JSON을 파싱한다.
+// (adaptive thinking 사용 시 앞에 thinking 블록이 오므로 text 블록만 골라낸다.)
 function parseJsonFromResponse(response) {
+  if (response.stop_reason === "refusal") {
+    throw new ModelOutputError(
+      "안전 정책에 의해 요청이 거부되었습니다. 대본 내용을 확인하고 다시 시도해 주세요.",
+      422,
+    );
+  }
+  if (response.stop_reason === "max_tokens") {
+    throw new ModelOutputError(
+      "출력이 최대 길이를 초과해 중간에 잘렸습니다. 대본을 더 짧게 나누어 시도해 주세요.",
+      502,
+    );
+  }
   const textBlock = response.content.find((b) => b.type === "text");
-  if (!textBlock) throw new Error("모델 응답에 텍스트 블록이 없습니다.");
-  return JSON.parse(textBlock.text);
+  if (!textBlock) {
+    throw new ModelOutputError("모델 응답에 결과 텍스트가 없습니다. 다시 시도해 주세요.");
+  }
+  try {
+    return JSON.parse(textBlock.text);
+  } catch {
+    throw new ModelOutputError("모델 응답을 해석하지 못했습니다. 다시 시도해 주세요.");
+  }
 }
 
 function handleApiError(res, err) {
+  if (err instanceof ModelOutputError) {
+    return res.status(err.status).json({ error: err.message });
+  }
   console.error(err);
   if (err instanceof Anthropic.AuthenticationError) {
     return res.status(401).json({
@@ -114,7 +144,7 @@ app.post("/api/translate", async (req, res) => {
 
     const response = await client.messages.create({
       model: MODEL,
-      max_tokens: 8000,
+      max_tokens: 16000,
       thinking: { type: "adaptive" },
       output_config: { format: { type: "json_schema", schema: TRANSLATE_SCHEMA } },
       system,
@@ -184,7 +214,7 @@ app.post("/api/titles", async (req, res) => {
 
     const response = await client.messages.create({
       model: MODEL,
-      max_tokens: 4000,
+      max_tokens: 8000,
       thinking: { type: "adaptive" },
       output_config: { format: { type: "json_schema", schema: TITLES_SCHEMA } },
       system,
